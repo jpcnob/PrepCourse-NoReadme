@@ -1,0 +1,228 @@
+<title>Dólar Blue de Bolsillo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+  :root {
+    --paper: #f2f4ef;
+    --surface: #ffffff;
+    --ink: #10221b;
+    --muted: #5c6e64;
+    --hairline: #d9ddd4;
+    --accent: #2f7d5f;
+    --accent-ink: #ffffff;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0d1512;
+      --surface: #17231d;
+      --ink: #eef1ec;
+      --muted: #8ea095;
+      --hairline: #29372f;
+      --accent: #59b892;
+      --accent-ink: #08150f;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #0d1512;
+    --surface: #17231d;
+    --ink: #eef1ec;
+    --muted: #8ea095;
+    --hairline: #29372f;
+    --accent: #59b892;
+    --accent-ink: #08150f;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .field {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.15s ease;
+  }
+
+  .field:focus-within {
+    border-color: var(--accent);
+  }
+
+  .field .code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .field input {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(30px, 10vw, 40px);
+    font-weight: 600;
+    text-align: right;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--ink);
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    -moz-appearance: textfield;
+  }
+
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px;
+  }
+
+  .divider .line {
+    flex: 1;
+    height: 1px;
+    background: var(--hairline);
+  }
+
+  .divider .eq {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .rate-row {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    flex-wrap: wrap;
+    text-align: center;
+  }
+
+  .rate-row input {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--hairline);
+    outline: none;
+    width: 76px;
+    text-align: center;
+    padding: 2px 0;
+  }
+
+  .rate-row input:focus {
+    border-bottom-color: var(--accent);
+  }
+</style>
+
+<div class="app">
+  <div class="eyebrow">Conversor de viaje</div>
+
+  <div class="field">
+    <span class="code">USD</span>
+    <input id="usd" type="number" inputmode="decimal" placeholder="0" value="1" aria-label="Dólares">
+  </div>
+
+  <div class="divider">
+    <span class="line"></span>
+    <span class="eq">=</span>
+    <span class="line"></span>
+  </div>
+
+  <div class="field">
+    <span class="code">ARS</span>
+    <input id="ars" type="number" inputmode="decimal" placeholder="0" aria-label="Pesos argentinos">
+  </div>
+
+  <div class="rate-row">
+    1 USD <input id="rate" type="number" inputmode="decimal" value="1588" aria-label="Tipo de cambio"> ARS
+  </div>
+</div>
+
+<script>
+  const usdEl = document.getElementById('usd');
+  const arsEl = document.getElementById('ars');
+  const rateEl = document.getElementById('rate');
+
+  const savedRate = localStorage.getItem('ars_usd_rate');
+  if (savedRate) rateEl.value = savedRate;
+
+  function getRate() {
+    return parseFloat(rateEl.value) || 0;
+  }
+
+  function round(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  function fromUsd() {
+    const usd = parseFloat(usdEl.value);
+    arsEl.value = isNaN(usd) ? '' : round(usd * getRate());
+  }
+
+  function fromArs() {
+    const ars = parseFloat(arsEl.value);
+    const rate = getRate();
+    usdEl.value = (isNaN(ars) || !rate) ? '' : round(ars / rate);
+  }
+
+  usdEl.addEventListener('input', fromUsd);
+  arsEl.addEventListener('input', fromArs);
+  rateEl.addEventListener('input', () => {
+    localStorage.setItem('ars_usd_rate', rateEl.value);
+    fromUsd();
+  });
+
+  fromUsd();
+</script>
