@@ -164,6 +164,33 @@
   .rate-row input:focus {
     border-bottom-color: var(--accent);
   }
+
+  .secondary {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .secondary .eyebrow {
+    margin-bottom: 0;
+    text-align: left;
+  }
+
+  .secondary .field {
+    padding: 10px 16px;
+  }
+
+  .secondary .field input {
+    font-size: 22px;
+  }
+
+  .secondary .rate-row {
+    justify-content: flex-start;
+    margin-top: 2px;
+  }
 </style>
 
 <div class="app">
@@ -186,41 +213,81 @@
   </div>
 
   <div class="rate-row">
-    1 USD <input id="rate" type="number" inputmode="decimal" value="1588" aria-label="Tipo de cambio"> ARS
+    1 USD <input id="rate-ars" type="number" inputmode="decimal" value="1588" aria-label="Tipo de cambio ARS"> ARS
+  </div>
+
+  <div class="secondary">
+    <div class="eyebrow">También en pesos colombianos</div>
+    <div class="field">
+      <span class="code">COP</span>
+      <input id="cop" type="number" inputmode="decimal" placeholder="0" aria-label="Pesos colombianos">
+    </div>
+    <div class="rate-row">
+      1 USD <input id="rate-cop" type="number" inputmode="decimal" value="4050" aria-label="Tipo de cambio COP"> COP
+    </div>
   </div>
 </div>
 
 <script>
   const usdEl = document.getElementById('usd');
   const arsEl = document.getElementById('ars');
-  const rateEl = document.getElementById('rate');
+  const copEl = document.getElementById('cop');
+  const rateArsEl = document.getElementById('rate-ars');
+  const rateCopEl = document.getElementById('rate-cop');
 
-  const savedRate = localStorage.getItem('ars_usd_rate');
-  if (savedRate) rateEl.value = savedRate;
+  const savedRateArs = localStorage.getItem('ars_usd_rate');
+  if (savedRateArs) rateArsEl.value = savedRateArs;
+  const savedRateCop = localStorage.getItem('cop_usd_rate');
+  if (savedRateCop) rateCopEl.value = savedRateCop;
 
-  function getRate() {
-    return parseFloat(rateEl.value) || 0;
+  function getRateArs() {
+    return parseFloat(rateArsEl.value) || 0;
+  }
+
+  function getRateCop() {
+    return parseFloat(rateCopEl.value) || 0;
   }
 
   function round(n) {
     return Math.round(n * 100) / 100;
   }
 
+  function fillFromUsd(usd) {
+    arsEl.value = isNaN(usd) ? '' : round(usd * getRateArs());
+    copEl.value = isNaN(usd) ? '' : round(usd * getRateCop());
+  }
+
   function fromUsd() {
-    const usd = parseFloat(usdEl.value);
-    arsEl.value = isNaN(usd) ? '' : round(usd * getRate());
+    fillFromUsd(parseFloat(usdEl.value));
   }
 
   function fromArs() {
     const ars = parseFloat(arsEl.value);
-    const rate = getRate();
-    usdEl.value = (isNaN(ars) || !rate) ? '' : round(ars / rate);
+    const rate = getRateArs();
+    const usd = (isNaN(ars) || !rate) ? NaN : ars / rate;
+    usdEl.value = isNaN(usd) ? '' : round(usd);
+    copEl.value = isNaN(usd) ? '' : round(usd * getRateCop());
+  }
+
+  function fromCop() {
+    const cop = parseFloat(copEl.value);
+    const rate = getRateCop();
+    const usd = (isNaN(cop) || !rate) ? NaN : cop / rate;
+    usdEl.value = isNaN(usd) ? '' : round(usd);
+    arsEl.value = isNaN(usd) ? '' : round(usd * getRateArs());
   }
 
   usdEl.addEventListener('input', fromUsd);
   arsEl.addEventListener('input', fromArs);
-  rateEl.addEventListener('input', () => {
-    localStorage.setItem('ars_usd_rate', rateEl.value);
+  copEl.addEventListener('input', fromCop);
+
+  rateArsEl.addEventListener('input', () => {
+    localStorage.setItem('ars_usd_rate', rateArsEl.value);
+    fromUsd();
+  });
+
+  rateCopEl.addEventListener('input', () => {
+    localStorage.setItem('cop_usd_rate', rateCopEl.value);
     fromUsd();
   });
 
